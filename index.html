@@ -451,7 +451,8 @@
         color: var(--text-secondary);
         border: 1px solid var(--border-soft);
       }
-      .config-item input[type=number] {
+      .config-item input[type=number],
+      .config-item input.cfg-dec {
         width: 52px;
         padding: 3px 6px;
         border: 1px solid var(--border);
@@ -462,7 +463,8 @@
         color: var(--text-primary);
         font-family: 'DM Sans', sans-serif;
       }
-      .config-item input[type=number]:focus { outline: 2px solid var(--accent-mid); border-color: var(--accent); }
+      .config-item input[type=number]:focus,
+      .config-item input.cfg-dec:focus { outline: 2px solid var(--accent-mid); border-color: var(--accent); }
 
       /* ── Counters ── */
       .counters-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -686,6 +688,7 @@
       .day.activ-partielle { background: var(--activ)  !important; color: white; }
       .day.reserve       { background: var(--reserve)  !important; color: white; }
       .day.at            { background: var(--at)       !important; color: white; }
+      .day.maladie       { background: var(--maladie)  !important; color: white; }
       .day.special       { background: var(--spec)     !important; color: white; }
       .day.ferie-fixed   { background: var(--ferie-bg) !important; color: var(--ferie-color); cursor: default; font-size: 10px; }
       .day.ferie-fixed.jrsup { background: var(--rtt)  !important; color: white; cursor: pointer; }
@@ -1387,7 +1390,7 @@
       }
 
       /* Boutons creux : vacances scolaires et jours fériés non posés */
-      .day.vacances-scol:not(.cp2526):not(.cp2425):not(.jrsup):not(.reserve):not(.activ-partielle):not(.css):not(.cp2526-half):not(.cp2425-half):not(.jrsup-half):not(.at):not(.special):not(.compare-split),
+      .day.vacances-scol:not(.cp2526):not(.cp2425):not(.jrsup):not(.reserve):not(.activ-partielle):not(.css):not(.cp2526-half):not(.cp2425-half):not(.jrsup-half):not(.at):not(.maladie):not(.special):not(.compare-split),
       .day.ferie-fixed:not(.jrsup):not(.compare-split) {
         box-shadow:
           inset 2px 2px 4px var(--hollow-dark),
@@ -1419,13 +1422,15 @@
       /* ══════════════════════════════════════════
          AT + ABSENCE SPÉCIFIQUE
       ══════════════════════════════════════════ */
-      :root { --at: #2E74C9; --spec: #C2418B; }
-      :root[data-theme="dark"] { --at: #5B9BEA; --spec: #DB6AAE; }
+      :root { --at: #2E74C9; --spec: #C2418B; --maladie: #A0522D; }
+      :root[data-theme="dark"] { --at: #5B9BEA; --spec: #DB6AAE; --maladie: #C9825F; }
       .dot-at { background: var(--at); }
+      .dot-maladie { background: var(--maladie); }
       .dot-special { background: var(--spec); }
       #label-special { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
       .day.at:not(.compare-split),
+      .day.maladie:not(.compare-split),
       .day.special:not(.compare-split) {
         background-image:
           radial-gradient(circle at 32% 28%, var(--sphere-light) 0%, rgba(255,255,255,0) 52%),
@@ -1665,6 +1670,9 @@
           <button class="mini-tool-btn" data-tool="at" id="mini-btn-at" onclick="selectTool('at')" title="Arrêt de travail (AT)">
             <div class="mini-dot" style="background:var(--at);"></div>
           </button>
+          <button class="mini-tool-btn" data-tool="maladie" id="mini-btn-maladie" onclick="selectTool('maladie')" title="Arrêt maladie">
+            <div class="mini-dot" style="background:var(--maladie);"></div>
+          </button>
           <button class="mini-tool-btn" data-tool="special" id="mini-btn-special" onclick="selectTool('special')" title="Absence spécifique (titre libre)">
             <div class="mini-dot" style="background:var(--spec);"></div>
           </button>
@@ -1834,6 +1842,10 @@
               <span class="tool-dot dot-at"></span>
               Arrêt de travail (AT)
             </button>
+            <button class="tool-btn" data-tool="maladie" id="btn-maladie">
+              <span class="tool-dot dot-maladie"></span>
+              Arrêt maladie
+            </button>
             <button class="tool-btn" data-tool="special" id="btn-special" title="Absence spécifique (titre libre)">
               <span class="tool-dot dot-special"></span>
               <span id="label-special">Absence spécifique…</span>
@@ -1853,12 +1865,12 @@
         <div>
           <div class="section-label">Configuration</div>
           <div class="config-section">
-            <div class="config-item"><span id="cfg-label-cp2526">CP en cours total</span><input type="number" id="cfg-cp2526" value="25" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span title="Jours d'ancienneté ajoutés au total de CP en cours">Ancienneté (jours)</span><input type="number" id="cfg-anciennete" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span id="cfg-label-cp2526-imp">CP imposés</span><input type="number" id="cfg-cp2526-imp" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span id="cfg-label-cp2425">CP préc. solde</span><input type="number" id="cfg-cp2425" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span>RTT total</span><input type="number" id="cfg-rtt" value="11" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span>RTT imposés</span><input type="number" id="cfg-rtt-imp" value="0" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span id="cfg-label-cp2526">CP en cours total</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2526" value="25" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span title="Jours d'ancienneté ajoutés au total de CP en cours">Ancienneté (jours)</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-anciennete" value="0" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span id="cfg-label-cp2526-imp">CP imposés</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2526-imp" value="0" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span id="cfg-label-cp2425">CP préc. solde</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2425" value="0" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span>RTT total</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt" value="11" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span>RTT imposés</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt-imp" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span>JRSUP total</span><input type="number" id="cfg-jrsup" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span>JRSUP imposés</span><input type="number" id="cfg-jrsup-imp" value="0" min="0" onchange="updateConfig()"></div>
           </div>
@@ -1939,6 +1951,10 @@
                   <div class="counter-label">Arrêts de travail</div>
                 </div>
                 <div class="counter">
+                  <div class="counter-value" id="count-maladie">0</div>
+                  <div class="counter-label">Arrêts maladie</div>
+                </div>
+                <div class="counter">
                   <div class="counter-value" id="count-special">0</div>
                   <div class="counter-label">Congés spécifiques</div>
                 </div>
@@ -1960,6 +1976,7 @@
             <div class="legend-item"><div style="width:14px;height:14px;border-radius:50%;background:linear-gradient(to right,var(--cp-prev) 50%,var(--border) 50%);flex-shrink:0;"></div> ½ CP préc.</div>
             <div class="legend-item"><div class="dot-css" style="width:14px;height:14px;border-radius:50%;flex-shrink:0;"></div> Congé sans solde</div>
             <div class="legend-item"><div style="width:14px;height:14px;border-radius:50%;background:var(--at);flex-shrink:0;"></div> Arrêt de travail (AT)</div>
+            <div class="legend-item"><div style="width:14px;height:14px;border-radius:50%;background:var(--maladie);flex-shrink:0;"></div> Arrêt maladie</div>
             <div class="legend-item"><div style="width:14px;height:14px;border-radius:50%;background:var(--spec);flex-shrink:0;"></div> Absence spécifique</div>
           </div>
         </div>
@@ -2140,7 +2157,7 @@
           <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#0B7285;display:inline-block;"></span>Act. Partielle</span>
           <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#5D7A2E;display:inline-block;"></span>JRSUP</span>
           <span style="display:inline-flex;align-items:center;gap:4px;"><span class="dot-css" style="width:10px;height:10px;border-radius:50%;display:inline-block;"></span>Sans solde</span>
-          <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#2E74C9;display:inline-block;"></span>AT</span>
+          <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#2E74C9;display:inline-block;"></span>AT</span><span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#A0522D;display:inline-block;"></span>Maladie</span>
           <span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:50%;background:#C2418B;display:inline-block;"></span>Spécifique</span>
           <span style="display:inline-flex;align-items:center;gap:4px;"><span class="dot-ferie-print"></span>Férié</span>
           <span style="display:inline-flex;align-items:center;gap:4px;"><span class="dot-vacances-print"></span>Vac. scolaires</span>
@@ -2639,14 +2656,14 @@
         const jrsup = (cfg.jrsup || 0) - countType('reserve');
         const hasJrsup = (cfg.jrsup || 0) > 0;
         const ap = countType('activ-partielle'), css = countType('css');
-        const at = countType('at');
+        const at = countType('at'), maladie = countType('maladie');
         const specMap = {};
         Object.values(cd).forEach(v => { if (v.type === 'special') { const l = v.label || 'Spécifique'; specMap[l] = (specMap[l] || 0) + 1; } });
         const countImp = (t) => Object.values(cd).filter(v => v.type === t && v.status === 'imposed').length;
         const impCp = countImp('cp2526') + countImp('cp2526-half') * 0.5, impCpTot = cfg.cp2526imp || 0;
         const impRtt = countImp('jrsup') + countImp('jrsup-half') * 0.5, impRttTot = cfg.rttimp || 0;
         const impJr = countImp('reserve'), impJrTot = cfg.jrsupimp || 0;
-        return { cp, cp2, rtt, jrsup, hasJrsup, ap, css, at, specMap, impCp, impCpTot, impRtt, impRttTot, impJr, impJrTot, cpTot, cp2Tot: cfg.cp2425 || 0, rttTot: cfg.rtt || 0, jrTot: cfg.jrsup || 0, showCp: cpTot > 0, showCp2: (cfg.cp2425 || 0) > 0, showRtt: (cfg.rtt || 0) > 0, color: avatarColor(u), initials: userInitials(u.name), name: u.name };
+        return { cp, cp2, rtt, jrsup, hasJrsup, ap, css, at, maladie, specMap, impCp, impCpTot, impRtt, impRttTot, impJr, impJrTot, cpTot, cp2Tot: cfg.cp2425 || 0, rttTot: cfg.rtt || 0, jrTot: cfg.jrsup || 0, showCp: cpTot > 0, showCp2: (cfg.cp2425 || 0) > 0, showRtt: (cfg.rtt || 0) > 0, color: avatarColor(u), initials: userInitials(u.name), name: u.name };
       }
 
       // ── Met à jour tout : header (barre utilisateurs + soldes) + mini sidebar ─
@@ -2654,7 +2671,7 @@
       function updateMiniSoldes()         { _refreshUserBars(); }
 
       function _soldeChip(label, val, color, total) {
-        const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+        const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
         const tot = (total === undefined) ? '' : `<span style="font-weight:500;opacity:0.65;">/${fmt(total)}</span>`;
         return `<span style="
           display:inline-flex;align-items:center;gap:4px;
@@ -2690,6 +2707,7 @@
             (s.ap  > 0 ? _soldeChip('Act. part.', s.ap, 'var(--activ)') : '') +
             (s.css > 0 ? _soldeChip('S/solde', s.css, 'var(--css-stripe-a)') : '') +
             (s.at  > 0 ? _soldeChip('AT', s.at, 'var(--at)') : '') +
+            (s.maladie > 0 ? _soldeChip('Maladie', s.maladie, 'var(--maladie)') : '') +
             Object.entries(s.specMap || {}).map(([l, n]) => _soldeChip(escHtml(l), n, 'var(--spec)')).join('');
         }
 
@@ -2711,7 +2729,7 @@
           const cp  = document.getElementById(`mini-cp-${suffix}`);
           const rtt = document.getElementById(`mini-rtt-${suffix}`);
           if (!s || !av) return;
-          const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+          const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
           av.textContent = s.initials; av.style.background = s.color;
           if (cp)  { cp.textContent  = fmt(s.cp);  cp.title  = `CP restants: ${fmt(s.cp)}`; }
           if (rtt) { rtt.textContent = fmt(s.rtt); rtt.title = `RTT restants: ${fmt(s.rtt)}`; }
@@ -2733,7 +2751,7 @@
         }
 
         // ── MOBILE compteurs comparé ──────────────────────────────────────────
-        const fmt2 = v => Number.isInteger(v) ? String(v) : v.toFixed(1);
+        const fmt2 = v => Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
         const mobRowB = document.getElementById('mob-row-b');
         if (mobRowB) {
           if (sB) {
@@ -2960,14 +2978,14 @@
         const calendarData = get_calendarData();
         const cfg = get_cfg();
 
-        document.getElementById('cfg-cp2526').value     = cfg.cp2526;
-        document.getElementById('cfg-cp2526-imp').value = cfg.cp2526imp;
-        document.getElementById('cfg-cp2425').value     = cfg.cp2425;
-        document.getElementById('cfg-rtt').value        = cfg.rtt;
-        document.getElementById('cfg-rtt-imp').value    = cfg.rttimp;
+        document.getElementById('cfg-cp2526').value     = cfgDisp(cfg.cp2526);
+        document.getElementById('cfg-cp2526-imp').value = cfgDisp(cfg.cp2526imp);
+        document.getElementById('cfg-cp2425').value     = cfgDisp(cfg.cp2425);
+        document.getElementById('cfg-rtt').value        = cfgDisp(cfg.rtt);
+        document.getElementById('cfg-rtt-imp').value    = cfgDisp(cfg.rttimp);
         document.getElementById('cfg-jrsup-imp').value = cfg.jrsupimp || 0;
         document.getElementById('cfg-jrsup').value = cfg.jrsup || 0;
-        document.getElementById('cfg-anciennete').value = cfg.anciennete || 0;
+        document.getElementById('cfg-anciennete').value = cfgDisp(cfg.anciennete || 0);
 
         for (let month = 0; month < 12; month++) {
           const monthDiv = document.createElement('div');
@@ -3152,16 +3170,36 @@
         saveCurrentUserData();// fire-and-forget ok
       }
 
+      // Nombre saisi : accepte « 11,63 » comme « 11.63 »
+      function parseNum(v){
+        const n = parseFloat(String(v).trim().replace(/\s/g,'').replace(',', '.'));
+        return (isFinite(n) && n > 0) ? n : 0;
+      }
+      // Barème CP / RTT : 0 à 0,25 → 0 ; 0,26 à 0,75 → 0,5 ; 0,76 à 1 → 1
+      function roundBareme(x){
+        x = Math.round(x * 100) / 100;
+        const ent = Math.floor(x);
+        const f = Math.round((x - ent) * 100) / 100;
+        return f <= 0.25 ? ent : (f <= 0.75 ? ent + 0.5 : ent + 1);
+      }
+      // Affichage français (virgule) d'une valeur de config
+      function cfgDisp(v){ return String(v ?? 0).replace('.', ','); }
+
       function updateConfig(){
         const cfg=get_cfg();
-        cfg.cp2526=parseInt(document.getElementById('cfg-cp2526').value)||0;
-        cfg.cp2526imp=parseInt(document.getElementById('cfg-cp2526-imp').value)||0;
-        cfg.cp2425=parseInt(document.getElementById('cfg-cp2425').value)||0;
-        cfg.rtt=parseInt(document.getElementById('cfg-rtt').value)||0;
-        cfg.rttimp=parseInt(document.getElementById('cfg-rtt-imp').value)||0;
+        const rd = id => roundBareme(parseNum(document.getElementById(id).value));
+        cfg.cp2526=rd('cfg-cp2526');
+        cfg.cp2526imp=rd('cfg-cp2526-imp');
+        cfg.cp2425=rd('cfg-cp2425');
+        cfg.rtt=rd('cfg-rtt');
+        cfg.rttimp=rd('cfg-rtt-imp');
         cfg.jrsupimp=parseInt(document.getElementById('cfg-jrsup-imp').value)||0;
         cfg.jrsup=parseInt(document.getElementById('cfg-jrsup').value)||0;
-        cfg.anciennete=parseInt(document.getElementById('cfg-anciennete').value)||0;
+        cfg.anciennete=rd('cfg-anciennete');
+        // Réaffiche les valeurs arrondies (ex. 11,63 → 11,5)
+        [['cfg-cp2526',cfg.cp2526],['cfg-cp2526-imp',cfg.cp2526imp],['cfg-cp2425',cfg.cp2425],
+         ['cfg-rtt',cfg.rtt],['cfg-rtt-imp',cfg.rttimp],['cfg-anciennete',cfg.anciennete]]
+          .forEach(([id,v]) => { document.getElementById(id).value = cfgDisp(v); });
         updateCounterDisplay();
         saveCurrentUserData();// fire-and-forget ok
       }
@@ -3185,7 +3223,7 @@
         const total2526Used = placed2526 + placed2526half * 0.5;
         const total2425Used = placed2425 + placed2425half * 0.5;
 
-        const fmt = v => Number.isInteger(v) ? v : v.toFixed(1);
+        const fmt = v => Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',');
 
         const cpTotal = (cfg.cp2526 || 0) + (cfg.anciennete || 0);
         const setCount = (id, rest, tot) => { const el = document.getElementById(id); if (el) el.innerHTML = fmt(rest) + '<span class="counter-total"> / ' + fmt(tot) + '</span>'; };
@@ -3201,10 +3239,11 @@
         if(document.getElementById('count-css')) document.getElementById('count-css').textContent = placedCss;
         if(document.getElementById('count-ap'))  document.getElementById('count-ap').textContent  = countByType('activ-partielle');
         if(document.getElementById('count-at'))  document.getElementById('count-at').textContent  = countByType('at');
+        if(document.getElementById('count-maladie')) document.getElementById('count-maladie').textContent = countByType('maladie');
         if(document.getElementById('count-special')) document.getElementById('count-special').textContent = countByType('special');
 
         // Print mirror
-        if(document.getElementById('p-count-cp2526')) document.getElementById('p-count-cp2526').textContent = fmt(cpTotal-total2526Used)+' / '+cpTotal;
+        if(document.getElementById('p-count-cp2526')) document.getElementById('p-count-cp2526').textContent = fmt(cpTotal-total2526Used)+' / '+fmt(cpTotal);
         if(document.getElementById('p-count-cp2425')) document.getElementById('p-count-cp2425').textContent = fmt(cfg.cp2425-total2425Used);
         if(document.getElementById('p-count-rtt'))    document.getElementById('p-count-rtt').textContent    = fmt(cfg.rtt-placedRtt);
         if(document.getElementById('p-count-reserve'))document.getElementById('p-count-reserve').textContent= (cfg.jrsup||0) - countByType('reserve');
@@ -3224,7 +3263,7 @@
         const nAp  = countByType('activ-partielle');
         const nCss = countByType('css');
         const okAp = nAp > 0, okCss = nCss > 0;
-        const okAt = countByType('at') > 0, okSpec = countByType('special') > 0;
+        const okAt = countByType('at') > 0, okMal = countByType('maladie') > 0, okSpec = countByType('special') > 0;
 
         const tools = {
           'cp2526': okCp, 'cp2526-half': okCp,
@@ -3242,7 +3281,7 @@
           'count-cp2425': okCp2, 'count-cp2425-used': okCp2,
           'count-rtt': okRtt, 'count-rtt-imp': okRttImp,
           'count-reserve': okJr, 'count-reserve-imp': okJrImp,
-          'count-ap': okAp, 'count-css': okCss, 'count-at': okAt, 'count-special': okSpec,
+          'count-ap': okAp, 'count-css': okCss, 'count-at': okAt, 'count-maladie': okMal, 'count-special': okSpec,
           'mob-count-cp2526': okCp, 'mob-count-cp2425': okCp2, 'mob-count-rtt': okRtt,
           'mob-count-ap': okAp, 'mob-count-css': okCss
         };
@@ -3255,7 +3294,7 @@
         // Groupes : masqués si aucun compteur visible
         const groups = {
           'grp-cp': okCp, 'grp-cp2': okCp2,
-          'grp-rtt': okRtt || okJr, 'grp-other': okAp || okCss || okAt || okSpec
+          'grp-rtt': okRtt || okJr, 'grp-other': okAp || okCss || okAt || okMal || okSpec
         };
         Object.entries(groups).forEach(([id, show]) => {
           const g = document.getElementById(id);
@@ -3268,7 +3307,7 @@
           'count-cp2425': 'var(--cp-prev)', 'count-cp2425-used': 'var(--cp-prev)',
           'count-rtt': 'var(--rtt)', 'count-rtt-imp': 'var(--rtt)',
           'count-reserve': 'var(--reserve)', 'count-reserve-imp': 'var(--reserve)',
-          'count-ap': 'var(--activ)', 'count-css': 'var(--css-stripe-a)', 'count-at': 'var(--at)', 'count-special': 'var(--spec)'
+          'count-ap': 'var(--activ)', 'count-css': 'var(--css-stripe-a)', 'count-at': 'var(--at)', 'count-maladie': 'var(--maladie)', 'count-special': 'var(--spec)'
         };
         Object.entries(colorOf).forEach(([id, col]) => {
           const el = document.getElementById(id);
@@ -3957,6 +3996,7 @@
         'reserve':       '#5D7A2E',
         'css':           null, // handled specially below (hatched)
         'at':            '#2E74C9',
+        'maladie':       '#A0522D',
         'special':       '#C2418B',
       };
       const TYPE_LABELS = {
@@ -3970,6 +4010,7 @@
         'reserve':'JRSUP',
         'css':    'Sans solde',
         'at':     'AT',
+        'maladie':'Maladie',
         'special':'Spécifique',
       };
 
@@ -4350,7 +4391,7 @@
         'cp2526': 'dot-cp2526', 'cp2526-half': 'dot-cp2526-half',
         'cp2425': 'dot-cp2425', 'cp2425-half': 'dot-cp2425-half',
         'jrsup': 'dot-jrsup', 'jrsup-half': 'dot-jrsup-half', 'activ-partielle': 'dot-activ', 'reserve': 'dot-reserve',
-        'css': 'dot-css', 'at': 'dot-at', 'special': 'dot-special', 'eraser': 'dot-eraser'
+        'css': 'dot-css', 'at': 'dot-at', 'maladie': 'dot-maladie', 'special': 'dot-special', 'eraser': 'dot-eraser'
       };
 
       function toolDisplayName(tool) {
@@ -4366,6 +4407,7 @@
           case 'reserve':         return 'JRSUP';
           case 'css':             return 'Congé sans solde';
           case 'at':              return 'Arrêt de travail (AT)';
+          case 'maladie':         return 'Arrêt maladie';
           case 'special':         return currentSpecialLabel || 'Absence spécifique';
           case 'eraser':          return 'Effacer';
           default:                return tool;
@@ -5559,6 +5601,9 @@
         </button>
         <button class="mob-tool" data-tool="at" onclick="selectTool('at')" title="Arrêt de travail (AT)">
           <div class="mob-dot" style="background:var(--at);"></div>
+        </button>
+        <button class="mob-tool" data-tool="maladie" onclick="selectTool('maladie')" title="Arrêt maladie">
+          <div class="mob-dot" style="background:var(--maladie);"></div>
         </button>
         <button class="mob-tool" data-tool="special" onclick="selectTool('special')" title="Absence spécifique (titre libre)">
           <div class="mob-dot" style="background:var(--spec);"></div>
