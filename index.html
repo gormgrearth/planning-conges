@@ -231,6 +231,19 @@
         transition: all 0.15s;
         flex-shrink: 0;
       }
+      /* Choix matin / après-midi pour les demi-journées */
+      .half-picker { display: flex; gap: 4px; margin: 0 0 10px; padding: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; transition: opacity 0.15s; }
+      .half-picker-wrap.dim { opacity: 0.45; }
+      .half-seg { font-family: 'DM Sans', sans-serif; }
+      .half-picker .half-seg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: none; background: transparent; padding: 5px 6px; border-radius: 6px; font-size: 11.5px; cursor: pointer; color: var(--text-secondary); }
+      .half-picker .half-seg.active { background: var(--accent-light); color: var(--accent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
+      .half-ico { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-block; flex-shrink: 0; box-sizing: border-box; }
+      .half-ico.am { background: linear-gradient(to right, currentColor 50%, transparent 50%); }
+      .half-ico.pm { background: linear-gradient(to left, currentColor 50%, transparent 50%); }
+      .mini-half { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .mini-half .half-seg { color: var(--text-secondary); }
+      .mini-half .half-seg.active { color: var(--accent); }
+      #mob-half-picker { margin: 4px 8px; }
       .mini-tool-btn:hover { transform: scale(1.1); box-shadow: var(--shadow-md); }
       .mini-tool-btn.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); }
       .mini-dot {
@@ -693,19 +706,20 @@
       .day.ferie-fixed   { background: var(--ferie-bg) !important; color: var(--ferie-color); cursor: default; font-size: 10px; }
       .day.ferie-fixed.jrsup { background: var(--rtt)  !important; color: white; cursor: pointer; }
       /* Demi-CP : demi-disque GAUCHE (moitié gauche colorée, moitié droite = fond) */
+      .day.half-pm { --half-dir: left; }
       .day.cp2526-half {
-        background: linear-gradient(to right, var(--cp-curr) 50%, transparent 50%) !important;
+        background: linear-gradient(to var(--half-dir, right), var(--cp-curr) 50%, transparent 50%) !important;
         color: var(--cp-curr);
         font-weight: 700;
       }
       .day.cp2425-half {
-        background: linear-gradient(to right, var(--cp-prev) 50%, transparent 50%) !important;
+        background: linear-gradient(to var(--half-dir, right), var(--cp-prev) 50%, transparent 50%) !important;
         color: var(--cp-prev);
         font-weight: 700;
       }
       /* ½ RTT : demi-disque gauche */
       .day.jrsup-half {
-        background: linear-gradient(to right, var(--rtt) 50%, transparent 50%) !important;
+        background: linear-gradient(to var(--half-dir, right), var(--rtt) 50%, transparent 50%) !important;
         color: var(--rtt);
         font-weight: 700;
       }
@@ -743,12 +757,15 @@
       /* Clips hors comparaison : CP entier = cercle complet, ½ CP = demi-gauche */
       .day-ring.clip-full    { clip-path: none; }
       .day-ring.clip-half-l  { clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%); }
+      .day-ring.clip-half-r  { clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%); }
 
       /* Clips en comparaison */
       .day-ring.clip-top     { clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%); }
       .day-ring.clip-bottom  { clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%); }
       .day-ring.clip-top-l   { clip-path: polygon(0 0, 50% 0, 50% 50%, 0 50%); }
       .day-ring.clip-bot-l   { clip-path: polygon(0 50%, 50% 50%, 50% 100%, 0 100%); }
+      .day-ring.clip-top-r   { clip-path: polygon(50% 0, 100% 0, 100% 50%, 50% 50%); }
+      .day-ring.clip-bot-r   { clip-path: polygon(50% 50%, 100% 50%, 100% 100%, 50% 100%); }
 
       /* Swap mode */
       body.swap-mode .day:not(.empty):not(.weekend):not(.ferie-fixed) { cursor: cell; }
@@ -1363,17 +1380,17 @@
       .day.cp2526-half:not(.compare-split) {
         background-image:
           radial-gradient(circle at 32% 28%, var(--sphere-light) 0%, rgba(255,255,255,0) 45%),
-          linear-gradient(to right, var(--cp-curr) 50%, transparent 50%) !important;
+          linear-gradient(to var(--half-dir, right), var(--cp-curr) 50%, transparent 50%) !important;
       }
       .day.cp2425-half:not(.compare-split) {
         background-image:
           radial-gradient(circle at 32% 28%, var(--sphere-light) 0%, rgba(255,255,255,0) 45%),
-          linear-gradient(to right, var(--cp-prev) 50%, transparent 50%) !important;
+          linear-gradient(to var(--half-dir, right), var(--cp-prev) 50%, transparent 50%) !important;
       }
       .day.jrsup-half:not(.compare-split) {
         background-image:
           radial-gradient(circle at 32% 28%, var(--sphere-light) 0%, rgba(255,255,255,0) 45%),
-          linear-gradient(to right, var(--rtt) 50%, transparent 50%) !important;
+          linear-gradient(to var(--half-dir, right), var(--rtt) 50%, transparent 50%) !important;
       }
       .day.cp2526-half:not(.compare-split),
       .day.cp2425-half:not(.compare-split),
@@ -1679,6 +1696,10 @@
           <button class="mini-tool-btn" data-tool="eraser" id="mini-btn-eraser" onclick="selectTool('eraser')" title="Effacer" style="background:var(--bg);">
             <div class="mini-dot" style="background:var(--text-muted);display:flex;align-items:center;justify-content:center;color:white;font-size:9px;font-weight:700;">✕</div>
           </button>
+          <div class="half-picker-wrap mini-half dim">
+            <button class="mini-tool-btn half-seg active" data-half="am" onclick="setHalf('am')" title="½ journée : matin"><span class="half-ico am"></span></button>
+            <button class="mini-tool-btn half-seg" data-half="pm" onclick="setHalf('pm')" title="½ journée : après-midi"><span class="half-ico pm"></span></button>
+          </div>
           <div class="mini-divider"></div>
           <button class="mini-tool-btn" onclick="toggleTheme()" id="mini-theme-btn" title="Mode clair / sombre" style="background:var(--bg);font-size:14px;">🌙</button>
           <button class="mini-tool-btn mini-action-btn" id="mini-swap-btn" onclick="toggleSwapMode()" title="Inverser clics G/D (statut)" style="font-size:15px;font-weight:700;">⇄</button>
@@ -1801,6 +1822,10 @@
         <!-- Tools -->
         <div>
           <div class="section-label">Outil de marquage</div>
+          <div class="half-picker half-picker-wrap dim" title="Pour les ½ journées : matin ou après-midi">
+            <button class="half-seg active" data-half="am" onclick="setHalf('am')"><span class="half-ico am"></span>Matin</button>
+            <button class="half-seg" data-half="pm" onclick="setHalf('pm')"><span class="half-ico pm"></span>Après-midi</button>
+          </div>
           <div class="tool-group">
             <button class="tool-btn active" data-tool="cp2526" id="btn-cp2526">
               <span class="tool-dot dot-cp2526"></span>
@@ -2391,6 +2416,7 @@
       let currentYear = new Date().getFullYear();
       let currentZone = 'B';
       let currentTool = 'cp2526';
+      let currentHalf = 'am'; // 'am' = matin (moitié gauche), 'pm' = après-midi (moitié droite)
       let swapModeActive = false;
       let currentBgUrl   = '';
       let currentBgOpacity    = 30;
@@ -2908,33 +2934,37 @@
       // Retourne la classe de clip pour un anneau hors comparaison
       // type : 'cp2526-half' | 'cp2425-half' → demi-gauche ; sinon cercle complet
       function isHalfType(t) { return t === 'cp2526-half' || t === 'cp2425-half' || t === 'jrsup-half'; }
-      function ringClipNormal(type) {
-        return isHalfType(type) ? 'clip-half-l' : 'clip-full';
+      function halfOf(abs) { return abs && abs.half === 'pm' ? 'pm' : 'am'; }
+      function halfSuffix(abs) { return abs && isHalfType(abs.type) ? (halfOf(abs) === 'pm' ? ' (après-midi)' : ' (matin)') : ''; }
+      function ringClipNormal(type, half) {
+        return isHalfType(type) ? (half === 'pm' ? 'clip-half-r' : 'clip-half-l') : 'clip-full';
       }
 
       // Retourne la classe de clip pour un anneau en mode comparaison
       // side : 'a' (haut) ou 'b' (bas) ; isHalf : true si ½ CP
-      function ringClipCompare(side, isHalf) {
-        if (side === 'a') return isHalf ? 'clip-top-l' : 'clip-top';
-        return isHalf ? 'clip-bot-l' : 'clip-bottom';
+      function ringClipCompare(side, isHalf, half) {
+        const r = half === 'pm';
+        if (side === 'a') return isHalf ? (r ? 'clip-top-r' : 'clip-top-l') : 'clip-top';
+        return isHalf ? (r ? 'clip-bot-r' : 'clip-bot-l') : 'clip-bottom';
       }
 
       // Construit le innerHTML d'un jour (hors comparaison)
       // dayNum : chiffre du jour, type : type d'absence ou null, status : statut ou null
-      function buildDayHTML(dayNum, type, status) {
+      function buildDayHTML(dayNum, type, status, half) {
         let ring = '';
         if (status && type) {
-          const clip = ringClipNormal(type);
+          const clip = ringClipNormal(type, half);
           ring = `<span class="day-ring ring-${status} ${clip}"></span>`;
         }
         return `${ring}<span class="day-num">${dayNum}</span>`;
       }
 
       // Met à jour le innerHTML d'un dayDiv déjà existant (hors comparaison)
-      function refreshDayHTML(dayDiv, type, status) {
+      function refreshDayHTML(dayDiv, type, status, half) {
         const num = dayDiv.dataset.dayNum || dayDiv.textContent.trim();
         dayDiv.dataset.dayNum = num;
-        dayDiv.innerHTML = buildDayHTML(num, type, status);
+        if (half === undefined) half = halfOf(get_calendarData()[dayDiv.dataset.date]);
+        dayDiv.innerHTML = buildDayHTML(num, type, status, half);
         if (dayDiv.dataset.date && !dayDiv.classList.contains('ferie-fixed')) dayDiv.title = computeDayTitle(dayDiv.dataset.date);
       }
 
@@ -2942,13 +2972,14 @@
         const abs = get_calendarData()[dateStr];
         if (abs && abs.type === 'special') return abs.label || 'Absence spécifique';
         const school = getSchoolHolidayDates(currentYear, currentZone)[dateStr];
+        if (abs && isHalfType(abs.type)) return absLabel(abs) + (school ? ' · Vacances scolaires – ' + school : '');
         return school ? 'Vacances scolaires – ' + school : '';
       }
 
       function absLabel(abs) {
         if (!abs) return '—';
         if (abs.type === 'special' && abs.label) return abs.label;
-        return TYPE_LABELS[abs.type] || abs.type;
+        return (TYPE_LABELS[abs.type] || abs.type) + halfSuffix(abs);
       }
 
       function collectLabelsFromData() {
@@ -3093,11 +3124,12 @@
             if(date.toDateString()===today.toDateString()) dayDiv.classList.add('today');
 
             const saved=get_calendarData()[dateStr];
-            if(saved){ dayDiv.classList.add(saved.type); if(saved.status) dayDiv.classList.add('status-'+saved.status); }
+            if(saved){ dayDiv.classList.add(saved.type); if(saved.half==='pm') dayDiv.classList.add('half-pm'); if(saved.status) dayDiv.classList.add('status-'+saved.status); }
 
             dayDiv.dataset.dayNum = String(day);
-            dayDiv.innerHTML = buildDayHTML(day, saved?.type||null, saved?.status||null);
+            dayDiv.innerHTML = buildDayHTML(day, saved?.type||null, saved?.status||null, saved?.half);
             if (saved && saved.type === 'special') dayDiv.title = saved.label || 'Absence spécifique';
+            if (saved && isHalfType(saved.type)) dayDiv.title = computeDayTitle(dateStr);
             dayDiv.addEventListener('click', ()=>handleDayClick(dateStr,dayDiv));
             dayDiv.addEventListener('contextmenu',e=>{e.preventDefault(); if(!swapModeActive) cycleStatus(dateStr,dayDiv);});
             daysDiv.appendChild(dayDiv);
@@ -3126,7 +3158,7 @@
           if (compareUserId) applyCompareOverlay();
           return;
         }
-        if(currentType===currentTool && (currentTool!=='special' || saved?.label===currentSpecialLabel)){
+        if(currentType===currentTool && (currentTool!=='special' || saved?.label===currentSpecialLabel) && (!isHalfType(currentTool) || halfOf(saved)===currentHalf)){
           delete calendarData[dateStr];
           const school=getSchoolHolidayDates(currentYear,currentZone)[dateStr];
           dayDiv.className='day'+(school?' vacances-scol':'');
@@ -3134,12 +3166,14 @@
           refreshDayHTML(dayDiv, null, null);
         } else {
           const status=saved?.status||null;
-          calendarData[dateStr]=(currentTool==='special')?{type:currentTool,status,label:currentSpecialLabel}:{type:currentTool,status};
+          const entry=(currentTool==='special')?{type:currentTool,status,label:currentSpecialLabel}:{type:currentTool,status};
+          if(isHalfType(currentTool)) entry.half=currentHalf;
+          calendarData[dateStr]=entry;
           const school=getSchoolHolidayDates(currentYear,currentZone)[dateStr];
-          dayDiv.className='day '+currentTool+(school?' vacances-scol':'');
+          dayDiv.className='day '+currentTool+((isHalfType(currentTool)&&currentHalf==='pm')?' half-pm':'')+(school?' vacances-scol':'');
           if(status) dayDiv.classList.add('status-'+status);
           if(new Date(dateStr).toDateString()===new Date().toDateString()) dayDiv.classList.add('today');
-          refreshDayHTML(dayDiv, currentTool, status);
+          refreshDayHTML(dayDiv, currentTool, status, isHalfType(currentTool)?currentHalf:undefined);
         }
         updateCounterDisplay();
         saveCurrentUserData();// fire-and-forget ok
@@ -4178,7 +4212,7 @@
                   } else {
                     const col = TYPE_COLORS[type];
                     const isHalf = isHalfType(type);
-                    bg = isHalf ? `linear-gradient(135deg,${col} 50%,#f0f0f0 50%)` : col;
+                    bg = isHalf ? (absence.half === 'pm' ? `linear-gradient(135deg,#f0f0f0 50%,${col} 50%)` : `linear-gradient(135deg,${col} 50%,#f0f0f0 50%)`) : col;
                   }
                   h += `<div style="position:absolute;top:2px;left:${x+0.5}px;width:${Math.max(DAY_W-1,1)}px;height:${ROW_H-4}px;background:${bg};border-radius:2px;"${absence.type==='special' && absence.label ? ` title="${escHtml(absence.label)}"` : ''}></div>`;
                 }
@@ -4250,7 +4284,7 @@
         // Full sidebar buttons
         document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
         // Mini sidebar buttons
-        document.querySelectorAll('.mini-tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+        document.querySelectorAll('.mini-tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
       }
 
       // Restore sidebar state
@@ -4414,13 +4448,24 @@
         }
       }
 
+      function setHalf(h) {
+        currentHalf = (h === 'pm') ? 'pm' : 'am';
+        document.querySelectorAll('.half-seg').forEach(b => b.classList.toggle('active', b.dataset.half === currentHalf));
+        updateMobileToolName();
+      }
+      // Les sélecteurs sont atténués tant qu'un outil « ½ » n'est pas actif
+      function updateHalfPickers() {
+        const on = isHalfType(currentTool);
+        document.querySelectorAll('.half-picker-wrap').forEach(el => el.classList.toggle('dim', !on));
+      }
+
       function updateMobileToolName() {
         const box = document.getElementById('mobile-tool-name');
         if (!box) return;
         const dot = document.getElementById('mobile-tool-name-dot');
         const txt = document.getElementById('mobile-tool-name-text');
         if (dot) dot.className = 'tool-dot ' + (TOOL_DOT_CLASS[currentTool] || '');
-        if (txt) txt.textContent = toolDisplayName(currentTool);
+        if (txt) txt.textContent = toolDisplayName(currentTool) + (isHalfType(currentTool) ? (currentHalf === 'pm' ? ' · après-midi' : ' · matin') : '');
         box.classList.toggle('editable', currentTool === 'special');
         box.title = currentTool === 'special' ? 'Changer le titre' : '';
       }
@@ -4438,6 +4483,7 @@
         if (tool === 'special') { openSpecialPicker(); return; }
         _prevSelectTool(tool);
         updateMobileToolName();
+        updateHalfPickers();
       };
 
       function applySpecialLabel(label) {
@@ -4659,7 +4705,8 @@
 
       // Retourne la couleur CSS d'un type d'absence pour le mode comparaison.
       // Pour les ½ CP, retourne un gradient gauche-seulement (quart final une fois clippé haut/bas).
-      function typeToColor(type) {
+      function typeToColor(type, half) {
+        const dir = half === 'pm' ? 'left' : 'right';
         if (!type) return null;
         if (type === 'css') {
           const s = getComputedStyle(document.documentElement);
@@ -4669,9 +4716,9 @@
         }
         // ½ CP : en comparaison le pseudo-élément est déjà clippé haut/bas (demi-hauteur),
         // on limite en plus à la moitié gauche → quart résultant
-        if (type === 'cp2526-half') return 'linear-gradient(to right, var(--cp-curr) 50%, transparent 50%)';
-        if (type === 'cp2425-half') return 'linear-gradient(to right, var(--cp-prev) 50%, transparent 50%)';
-        if (type === 'jrsup-half') return 'linear-gradient(to right, var(--rtt) 50%, transparent 50%)';
+        if (type === 'cp2526-half') return `linear-gradient(to ${dir}, var(--cp-curr) 50%, transparent 50%)`;
+        if (type === 'cp2425-half') return `linear-gradient(to ${dir}, var(--cp-prev) 50%, transparent 50%)`;
+        if (type === 'jrsup-half') return `linear-gradient(to ${dir}, var(--rtt) 50%, transparent 50%)`;
         return TYPE_COLORS[type] || null;
       }
 
@@ -4830,8 +4877,8 @@
             return;
           }
 
-          const colorA = absA ? typeToColor(absA.type) : null;
-          const colorB = absB ? typeToColor(absB.type) : null;
+          const colorA = absA ? typeToColor(absA.type, absA.half) : null;
+          const colorB = absB ? typeToColor(absB.type, absB.half) : null;
 
           // Sauvegarder le numéro du jour
           if (!dayDiv.dataset.origText) {
@@ -4863,12 +4910,12 @@
           let rings = '';
           if (absA && absA.status) {
             const isHalfA = isHalfType(absA.type);
-            const clip = ringClipCompare('a', isHalfA);
+            const clip = ringClipCompare('a', isHalfA, absA.half);
             rings += `<span class="day-ring ring-${absA.status} ${clip}"></span>`;
           }
           if (absB && absB.status) {
             const isHalfB = isHalfType(absB.type);
-            const clip = ringClipCompare('b', isHalfB);
+            const clip = ringClipCompare('b', isHalfB, absB.half);
             rings += `<span class="day-ring ring-${absB.status} ${clip}"></span>`;
           }
 
@@ -4905,9 +4952,10 @@
         const dayNum = dayDiv.dataset.dayNum || '';
         if (abs) {
           dayDiv.classList.add(abs.type);
+          dayDiv.classList.toggle('half-pm', abs.half === 'pm');
           if (abs.status) dayDiv.classList.add('status-'+abs.status);
         }
-        dayDiv.innerHTML = buildDayHTML(dayNum, abs?.type||null, abs?.status||null);
+        dayDiv.innerHTML = buildDayHTML(dayNum, abs?.type||null, abs?.status||null, abs?.half);
         // Réinitialiser le tooltip (effacer l'ancien tooltip de comparaison)
         if (!dayDiv.classList.contains('ferie') && !dayDiv.classList.contains('vacances')) {
           dayDiv.title = abs ? absLabel(abs) : '';
@@ -5513,7 +5561,7 @@
         applyBg, applyBgUrl, clearBg, updateBgOpacity, updateMonthOpacity, showSvgWallpaper,
         startRename, openGanttModal, closeGanttModal, printGantt, confirmZonePicker,
         syncUserModeLabels, _zpRefreshUserPicker,
-        toggleSidebar, selectTool, toggleMobileMode, mobileNavMonth,
+        setHalf, toggleSidebar, selectTool, toggleMobileMode, mobileNavMonth,
         openMobileDrawer, closeMobileDrawer, toggleMobUserDropdown, filterMobUsers, addMobUser,
         handleDayClick, cycleStatus, updateConfig, syncZoneLabel, buildGantt,
         deleteUser, onCompareSelect, clearAll, saveLocalPrefs,
@@ -5570,6 +5618,10 @@
     <div id="mobile-bottom-bar">
       <!-- Nom de l'outil sélectionné -->
       <div id="mobile-tool-name" role="status" aria-live="polite"><span class="tool-dot dot-cp2526" id="mobile-tool-name-dot"></span><span id="mobile-tool-name-text">CP</span></div>
+      <div id="mob-half-picker" class="half-picker half-picker-wrap dim">
+        <button class="half-seg active" data-half="am" onclick="setHalf('am')"><span class="half-ico am"></span>Matin</button>
+        <button class="half-seg" data-half="pm" onclick="setHalf('pm')"><span class="half-ico pm"></span>Après-midi</button>
+      </div>
       <!-- Outils de marquage -->
       <div id="mobile-tools-row"><div id="mobile-tools-inner">
         <button class="mob-tool active" data-tool="cp2526" onclick="selectTool('cp2526')" title="CP en cours">
