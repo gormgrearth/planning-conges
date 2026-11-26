@@ -2833,12 +2833,15 @@
         }
         return n - ((cfg && cfg.cp2526) || 0) - ((cfg && cfg.anciennete) || 0);
       }
-      function rttAuto(cfg, cd, year) {
+      // Valeur brute au centième (affichée en grisé dans la case de configuration)
+      function rttAutoRaw(cfg, cd, year) {
         const jt = workingDaysPotential(year, cfg);
         if (jt <= 0) return 0;
         const jnt = Object.values(cd || {}).filter(v => v.type === 'at' || v.type === 'maladie' || v.type === 'css').length;
-        return Math.max(0, roundBareme((RTT_ANNUEL / jt) * (jt - jnt)));
+        return Math.max(0, r2((RTT_ANNUEL / jt) * (jt - jnt)));
       }
+      // Valeur arrondie au barème (utilisée dans les soldes)
+      function rttAuto(cfg, cd, year) { return roundBareme(rttAutoRaw(cfg, cd, year)); }
       function rttTotal(cfg, cd, year) {
         return (cfg && cfg.rtt != null) ? cfg.rtt : rttAuto(cfg, cd, year);
       }
@@ -3301,7 +3304,7 @@
         const rttEl = document.getElementById('count-rtt');
         if (rttEl) rttEl.innerHTML = fmtRtt(rttTot - placedRtt) + '<span class="counter-total"> / ' + fmtRtt(rttTot) + '</span>';
         const rttIn = document.getElementById('cfg-rtt');
-        if (rttIn) rttIn.placeholder = fmtRtt(rttAuto(cfg, get_calendarData(), currentYear));
+        if (rttIn) rttIn.placeholder = fmtRtt(rttAutoRaw(cfg, get_calendarData(), currentYear));
         setCount('count-rtt-imp', impRtt, cfg.rttimp||0);
         setCount('count-reserve-imp', countByTypeAndStatus('reserve','imposed'), cfg.jrsupimp||0);
         setCount('count-reserve', (cfg.jrsup||0) - countByType('reserve'), cfg.jrsup||0);
