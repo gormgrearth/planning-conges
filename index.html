@@ -1894,10 +1894,10 @@
             <div class="config-item"><span title="Jours d'ancienneté ajoutés au total de CP en cours">Ancienneté (jours)</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-anciennete" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span id="cfg-label-cp2526-imp">CP imposés</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2526-imp" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span id="cfg-label-cp2425">CP préc. solde</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2425" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span title="Vide = calcul automatique : 12 / JT × (JT − JNT)">RTT total</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt" value="" placeholder="auto" title="Vide = calcul automatique : 12 / JT × (JT − JNT). Saisir une valeur (0 inclus) pour la forcer." min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span title="Vide = calcul automatique : 12 / JT × (JT − JNT)">RTT total</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt" value="" placeholder="" title="Vide = calcul automatique : 12 / JT × (JT − JNT). Saisir une valeur (0 inclus) pour la forcer." min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span>RTT imposés</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt-imp" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span>JRSUP total</span><input type="number" id="cfg-jrsup" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span>JRSUP imposés</span><input type="number" id="cfg-jrsup-imp" value="0" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span>JRSUP total</span><input type="text" inputmode="numeric" class="cfg-dec" id="cfg-jrsup" value="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span>JRSUP imposés</span><input type="text" inputmode="numeric" class="cfg-dec" id="cfg-jrsup-imp" value="0" onchange="updateConfig()"></div>
           </div>
         </div>
 
@@ -3301,7 +3301,7 @@
         const rttEl = document.getElementById('count-rtt');
         if (rttEl) rttEl.innerHTML = fmtRtt(rttTot - placedRtt) + '<span class="counter-total"> / ' + fmtRtt(rttTot) + '</span>';
         const rttIn = document.getElementById('cfg-rtt');
-        if (rttIn) rttIn.placeholder = 'auto : ' + fmtRtt(rttAuto(cfg, get_calendarData(), currentYear));
+        if (rttIn) rttIn.placeholder = fmtRtt(rttAuto(cfg, get_calendarData(), currentYear));
         setCount('count-rtt-imp', impRtt, cfg.rttimp||0);
         setCount('count-reserve-imp', countByTypeAndStatus('reserve','imposed'), cfg.jrsupimp||0);
         setCount('count-reserve', (cfg.jrsup||0) - countByType('reserve'), cfg.jrsup||0);
