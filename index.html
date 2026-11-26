@@ -1894,7 +1894,7 @@
             <div class="config-item"><span title="Jours d'ancienneté ajoutés au total de CP en cours">Ancienneté (jours)</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-anciennete" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span id="cfg-label-cp2526-imp">CP imposés</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2526-imp" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span id="cfg-label-cp2425">CP préc. solde</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-cp2425" value="0" min="0" onchange="updateConfig()"></div>
-            <div class="config-item"><span>RTT total</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt" value="11" min="0" onchange="updateConfig()"></div>
+            <div class="config-item"><span title="Vide = calcul automatique : 12 / JT × (JT − JNT)">RTT total</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt" value="" placeholder="auto" title="Vide = calcul automatique : 12 / JT × (JT − JNT). Saisir une valeur (0 inclus) pour la forcer." min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span>RTT imposés</span><input type="text" inputmode="decimal" class="cfg-dec" id="cfg-rtt-imp" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span>JRSUP total</span><input type="number" id="cfg-jrsup" value="0" min="0" onchange="updateConfig()"></div>
             <div class="config-item"><span>JRSUP imposés</span><input type="number" id="cfg-jrsup-imp" value="0" min="0" onchange="updateConfig()"></div>
@@ -2673,12 +2673,13 @@
           : (u.data?.yearData || {});
         const yd = (srcYD[currentYear]) || {};
         const cd = yd.calendarData || {};
-        const cfg = yd.cfg || { cp2526: 25, cp2526imp: 0, cp2425: 0, rtt: 11, rttimp: 0 };
+        const cfg = yd.cfg || { cp2526: 25, cp2526imp: 0, cp2425: 0, rtt: null, rttimp: 0 };
         const countType = (t) => Object.values(cd).filter(v => v.type === t).length;
         const cpTot = (cfg.cp2526 || 0) + (cfg.anciennete || 0);
         const cp  = cpTot - countType('cp2526') - countType('cp2526-half') * 0.5;
         const cp2 = cfg.cp2425 - countType('cp2425') - countType('cp2425-half') * 0.5;
-        const rtt = cfg.rtt - countType('jrsup') - countType('jrsup-half') * 0.5;
+        const rttTotCalc = rttTotal(cfg, cd, currentYear);
+        const rtt = r2(rttTotCalc - countType('jrsup') - countType('jrsup-half') * 0.5);
         const jrsup = (cfg.jrsup || 0) - countType('reserve');
         const hasJrsup = (cfg.jrsup || 0) > 0;
         const ap = countType('activ-partielle'), css = countType('css');
@@ -2689,15 +2690,15 @@
         const impCp = countImp('cp2526') + countImp('cp2526-half') * 0.5, impCpTot = cfg.cp2526imp || 0;
         const impRtt = countImp('jrsup') + countImp('jrsup-half') * 0.5, impRttTot = cfg.rttimp || 0;
         const impJr = countImp('reserve'), impJrTot = cfg.jrsupimp || 0;
-        return { cp, cp2, rtt, jrsup, hasJrsup, ap, css, at, maladie, specMap, impCp, impCpTot, impRtt, impRttTot, impJr, impJrTot, cpTot, cp2Tot: cfg.cp2425 || 0, rttTot: cfg.rtt || 0, jrTot: cfg.jrsup || 0, showCp: cpTot > 0, showCp2: (cfg.cp2425 || 0) > 0, showRtt: (cfg.rtt || 0) > 0, color: avatarColor(u), initials: userInitials(u.name), name: u.name };
+        return { cp, cp2, rtt, jrsup, hasJrsup, ap, css, at, maladie, specMap, impCp, impCpTot, impRtt, impRttTot, impJr, impJrTot, cpTot, cp2Tot: cfg.cp2425 || 0, rttTot: rttTotCalc, jrTot: cfg.jrsup || 0, showCp: cpTot > 0, showCp2: (cfg.cp2425 || 0) > 0, showRtt: rttTotCalc > 0, color: avatarColor(u), initials: userInitials(u.name), name: u.name };
       }
 
       // ── Met à jour tout : header (barre utilisateurs + soldes) + mini sidebar ─
       function updateCompareHeaderBadge() { _refreshUserBars(); }
       function updateMiniSoldes()         { _refreshUserBars(); }
 
-      function _soldeChip(label, val, color, total) {
-        const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
+      function _soldeChip(label, val, color, total, dec = 1) {
+        const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(dec).replace('.', ',');
         const tot = (total === undefined) ? '' : `<span style="font-weight:500;opacity:0.65;">/${fmt(total)}</span>`;
         return `<span style="
           display:inline-flex;align-items:center;gap:4px;
@@ -2726,7 +2727,7 @@
             (s.showCp  ? _soldeChip('CP', s.cp, 'var(--cp-curr)', s.cpTot) : '') +
             (s.showCp && s.impCpTot > 0 ? _soldeChip('CP imp.', s.impCp, 'var(--cp-curr)', s.impCpTot) : '') +
             (s.showCp2 ? _soldeChip('CP préc.', s.cp2, 'var(--cp-prev)', s.cp2Tot) : '') +
-            (s.showRtt ? _soldeChip('RTT', s.rtt, 'var(--rtt)', s.rttTot) : '') +
+            (s.showRtt ? _soldeChip('RTT', s.rtt, 'var(--rtt)', s.rttTot, 2) : '') +
             (s.showRtt && s.impRttTot > 0 ? _soldeChip('RTT imp.', s.impRtt, 'var(--rtt)', s.impRttTot) : '') +
             (s.hasJrsup ? _soldeChip('JRSUP', s.jrsup, 'var(--reserve)', s.jrTot) : '') +
             (s.hasJrsup && s.impJrTot > 0 ? _soldeChip('JRSUP imp.', s.impJr, 'var(--reserve)', s.impJrTot) : '') +
@@ -2758,7 +2759,7 @@
           const fmt = v => Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ',');
           av.textContent = s.initials; av.style.background = s.color;
           if (cp)  { cp.textContent  = fmt(s.cp);  cp.title  = `CP restants: ${fmt(s.cp)}`; }
-          if (rtt) { rtt.textContent = fmt(s.rtt); rtt.title = `RTT restants: ${fmt(s.rtt)}`; }
+          if (rtt) { rtt.textContent = fmtRtt(s.rtt); rtt.title = `RTT restants: ${fmtRtt(s.rtt)}`; }
           const row = document.getElementById(`mini-soldes-${suffix === 'a' ? 'a' : 'b'}`);
           if (row) row.style.opacity = opacity;
         }
@@ -2787,7 +2788,7 @@
             const mbRtt  = document.getElementById('mob-count-rtt-b');
             if (mbCp)  mbCp.innerHTML  = fmt2(sB.cp) + '<span class="counter-total"> / ' + fmt2(sB.cpTot) + '</span>';
             if (mbCp2) mbCp2.innerHTML = fmt2(sB.cp2) + '<span class="counter-total"> / ' + fmt2(sB.cp2Tot) + '</span>';
-            if (mbRtt) mbRtt.innerHTML = fmt2(sB.rtt) + '<span class="counter-total"> / ' + fmt2(sB.rttTot) + '</span>';
+            if (mbRtt) mbRtt.innerHTML = fmtRtt(sB.rtt) + '<span class="counter-total"> / ' + fmtRtt(sB.rttTot) + '</span>';
           } else {
             mobRowB.style.display = 'none';
           }
@@ -2813,8 +2814,37 @@
         if (!document.getElementById('user-picker-wrap')?.contains(e.target)) closeUserDropdown();
       });
 
+      // ── RTT : calcul automatique ─────────────────────────────────────────────
+      // RTT = (12 / JT) × (JT − JNT)
+      //   JT  = jours travaillés potentiels de l'année (jours ouvrés − jours fériés − CP)
+      //   JNT = jours non travaillés (arrêts maladie + arrêts de travail + congés sans solde)
+      // cfg.rtt : null / vide = calcul automatique ; sinon valeur forcée (0 inclus).
+      const RTT_ANNUEL = 12;
+      function r2(x) { return Math.round(x * 100) / 100; }
+      function fmtRtt(v) { v = r2(v); return Number.isInteger(v) ? String(v) : v.toFixed(2).replace('.', ','); }
+      function workingDaysPotential(year, cfg) {
+        const hol = getHolidays(year);
+        let n = 0;
+        for (let d = new Date(year, 0, 1); d.getFullYear() === year; d.setDate(d.getDate() + 1)) {
+          const dow = d.getDay(); if (dow === 0 || dow === 6) continue;
+          const k = `${year}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          if (hol[k]) continue;
+          n++;
+        }
+        return n - ((cfg && cfg.cp2526) || 0) - ((cfg && cfg.anciennete) || 0);
+      }
+      function rttAuto(cfg, cd, year) {
+        const jt = workingDaysPotential(year, cfg);
+        if (jt <= 0) return 0;
+        const jnt = Object.values(cd || {}).filter(v => v.type === 'at' || v.type === 'maladie' || v.type === 'css').length;
+        return Math.max(0, r2((RTT_ANNUEL / jt) * (jt - jnt)));
+      }
+      function rttTotal(cfg, cd, year) {
+        return (cfg && cfg.rtt != null) ? cfg.rtt : rttAuto(cfg, cd, year);
+      }
+
       function defaultCfg() {
-        return { cp2526: 25, cp2526imp: 0, cp2425: 0, rtt: 11, rttimp: 0, jrsup: 0, jrsupimp: 0, anciennete: 0 };
+        return { cp2526: 25, cp2526imp: 0, cp2425: 0, rtt: null, rttimp: 0, jrsup: 0, jrsupimp: 0, anciennete: 0 };
       }
 
       function updateYearLabels(y) {
@@ -3012,7 +3042,7 @@
         document.getElementById('cfg-cp2526').value     = cfgDisp(cfg.cp2526);
         document.getElementById('cfg-cp2526-imp').value = cfgDisp(cfg.cp2526imp);
         document.getElementById('cfg-cp2425').value     = cfgDisp(cfg.cp2425);
-        document.getElementById('cfg-rtt').value        = cfgDisp(cfg.rtt);
+        document.getElementById('cfg-rtt').value        = cfg.rtt == null ? '' : cfgDisp(cfg.rtt);
         document.getElementById('cfg-rtt-imp').value    = cfgDisp(cfg.rttimp);
         document.getElementById('cfg-jrsup-imp').value = cfg.jrsupimp || 0;
         document.getElementById('cfg-jrsup').value = cfg.jrsup || 0;
@@ -3225,15 +3255,18 @@
         cfg.cp2526=rd('cfg-cp2526');
         cfg.cp2526imp=rd('cfg-cp2526-imp');
         cfg.cp2425=rd('cfg-cp2425');
-        cfg.rtt=rd('cfg-rtt');
+        { const raw = document.getElementById('cfg-rtt').value.trim().replace(/\s/g,'').replace(',', '.');
+          const n = parseFloat(raw);
+          cfg.rtt = (raw === '' || !isFinite(n) || n < 0) ? null : r2(n); }
         cfg.rttimp=rd('cfg-rtt-imp');
         cfg.jrsupimp=parseInt(document.getElementById('cfg-jrsup-imp').value)||0;
         cfg.jrsup=parseInt(document.getElementById('cfg-jrsup').value)||0;
         cfg.anciennete=rd('cfg-anciennete');
         // Réaffiche les valeurs arrondies (ex. 11,63 → 11,5)
         [['cfg-cp2526',cfg.cp2526],['cfg-cp2526-imp',cfg.cp2526imp],['cfg-cp2425',cfg.cp2425],
-         ['cfg-rtt',cfg.rtt],['cfg-rtt-imp',cfg.rttimp],['cfg-anciennete',cfg.anciennete]]
+         ['cfg-rtt-imp',cfg.rttimp],['cfg-anciennete',cfg.anciennete]]
           .forEach(([id,v]) => { document.getElementById(id).value = cfgDisp(v); });
+        document.getElementById('cfg-rtt').value = cfg.rtt == null ? '' : cfgDisp(cfg.rtt);
         updateCounterDisplay();
         saveCurrentUserData();// fire-and-forget ok
       }
@@ -3264,7 +3297,11 @@
         setCount('count-cp2526', cpTotal - total2526Used, cpTotal);
         setCount('count-cp2526-imp', imp2526, cfg.cp2526imp||0);
         setCount('count-cp2425', cfg.cp2425 - total2425Used, cfg.cp2425);
-        setCount('count-rtt', cfg.rtt - placedRtt, cfg.rtt);
+        const rttTot = rttTotal(cfg, get_calendarData(), currentYear);
+        const rttEl = document.getElementById('count-rtt');
+        if (rttEl) rttEl.innerHTML = fmtRtt(rttTot - placedRtt) + '<span class="counter-total"> / ' + fmtRtt(rttTot) + '</span>';
+        const rttIn = document.getElementById('cfg-rtt');
+        if (rttIn) rttIn.placeholder = 'auto : ' + fmtRtt(rttAuto(cfg, get_calendarData(), currentYear));
         setCount('count-rtt-imp', impRtt, cfg.rttimp||0);
         setCount('count-reserve-imp', countByTypeAndStatus('reserve','imposed'), cfg.jrsupimp||0);
         setCount('count-reserve', (cfg.jrsup||0) - countByType('reserve'), cfg.jrsup||0);
@@ -3279,7 +3316,7 @@
         // Print mirror
         if(document.getElementById('p-count-cp2526')) document.getElementById('p-count-cp2526').textContent = fmt(cpTotal-total2526Used)+' / '+fmt(cpTotal);
         if(document.getElementById('p-count-cp2425')) document.getElementById('p-count-cp2425').textContent = fmt(cfg.cp2425-total2425Used);
-        if(document.getElementById('p-count-rtt'))    document.getElementById('p-count-rtt').textContent    = fmt(cfg.rtt-placedRtt);
+        if(document.getElementById('p-count-rtt'))    document.getElementById('p-count-rtt').textContent    = fmtRtt(rttTot-placedRtt);
         if(document.getElementById('p-count-reserve'))document.getElementById('p-count-reserve').textContent= (cfg.jrsup||0) - countByType('reserve');
         updateMiniSoldes();
         applyConfigVisibility();
@@ -3289,7 +3326,7 @@
         const c = get_cfg();
         const okCp   = ((c.cp2526 || 0) + (c.anciennete || 0)) > 0;
         const okCp2  = (c.cp2425 || 0) > 0;
-        const okRtt  = (c.rtt    || 0) > 0;
+        const okRtt  = rttTotal(c, get_calendarData(), currentYear) > 0;
         const okJr   = (c.jrsup  || 0) > 0;
         const okCpImp  = okCp  && (c.cp2526imp || 0) > 0;
         const okRttImp = okRtt && (c.rttimp    || 0) > 0;
@@ -3422,7 +3459,7 @@
         for(const [y,ydRaw] of Object.entries(raw||{})){
           const cfg=ydRaw.cfg||{};
           out[y]={calendarData:ydRaw.calendarData||{},reserves:ydRaw.reserves||[],zone:ydRaw.zone||'B',
-            cfg:{cp2526:cfg.cp2526??0,cp2526imp:cfg.cp2526imp??0,cp2425:cfg.cp2425??0,rtt:cfg.rtt??0,rttimp:cfg.rttimp??0,jrsup:cfg.jrsup??0,jrsupimp:cfg.jrsupimp??0,anciennete:cfg.anciennete??0}};
+            cfg:{cp2526:cfg.cp2526??0,cp2526imp:cfg.cp2526imp??0,cp2425:cfg.cp2425??0,rtt:cfg.rtt??null,rttimp:cfg.rttimp??0,jrsup:cfg.jrsup??0,jrsupimp:cfg.jrsupimp??0,anciennete:cfg.anciennete??0}};
         }
         return out;
       }
