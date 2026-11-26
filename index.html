@@ -1914,10 +1914,6 @@
                   <div class="counter-label" id="lbl-count-cp2526">CP en cours restants</div>
                 </div>
                 <div class="counter">
-                  <div class="counter-value" id="count-cp2526-used">0</div>
-                  <div class="counter-label" id="lbl-count-cp2526-used">CP en cours posés (j+½j)</div>
-                </div>
-                <div class="counter">
                   <div class="counter-value" id="count-cp2526-imp">0</div>
                   <div class="counter-label" id="lbl-count-cp2526-imp">CP imposés placés</div>
                 </div>
@@ -1930,10 +1926,6 @@
                 <div class="counter">
                   <div class="counter-value" id="count-cp2425">0</div>
                   <div class="counter-label" id="lbl-count-cp2425">CP préc. restants</div>
-                </div>
-                <div class="counter">
-                  <div class="counter-value" id="count-cp2425-used">0</div>
-                  <div class="counter-label" id="lbl-count-cp2425-used">CP préc. posés (j+½j)</div>
                 </div>
               </div>
             </div>
@@ -3351,8 +3343,8 @@
         });
 
         const counters = {
-          'count-cp2526': okCp, 'count-cp2526-imp': okCpImp, 'count-cp2526-used': okCp,
-          'count-cp2425': okCp2, 'count-cp2425-used': okCp2,
+          'count-cp2526': okCp, 'count-cp2526-imp': okCpImp,
+          'count-cp2425': okCp2,
           'count-rtt': okRtt, 'count-rtt-imp': okRttImp,
           'count-reserve': okJr, 'count-reserve-imp': okJrImp,
           'count-ap': okAp, 'count-css': okCss, 'count-at': okAt, 'count-maladie': okMal, 'count-special': okSpec,
@@ -3377,8 +3369,8 @@
 
         // Couleurs des soldes = couleurs des pastilles d'outils
         const colorOf = {
-          'count-cp2526': 'var(--cp-curr)', 'count-cp2526-imp': 'var(--cp-curr)', 'count-cp2526-used': 'var(--cp-curr)',
-          'count-cp2425': 'var(--cp-prev)', 'count-cp2425-used': 'var(--cp-prev)',
+          'count-cp2526': 'var(--cp-curr)', 'count-cp2526-imp': 'var(--cp-curr)',
+          'count-cp2425': 'var(--cp-prev)',
           'count-rtt': 'var(--rtt)', 'count-rtt-imp': 'var(--rtt)',
           'count-reserve': 'var(--reserve)', 'count-reserve-imp': 'var(--reserve)',
           'count-ap': 'var(--activ)', 'count-css': 'var(--css-stripe-a)', 'count-at': 'var(--at)', 'count-maladie': 'var(--maladie)', 'count-special': 'var(--spec)'
