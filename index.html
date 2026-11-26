@@ -2815,7 +2815,7 @@
       });
 
       // ── RTT : calcul automatique ─────────────────────────────────────────────
-      // RTT = (12 / JT) × (JT − JNT)
+      // RTT = (12 / JT) × (JT − JNT), arrondi au barème (0–0,25 → 0 ; 0,26–0,75 → 0,5 ; 0,76–1 → 1)
       //   JT  = jours travaillés potentiels de l'année (jours ouvrés − jours fériés − CP)
       //   JNT = jours non travaillés (arrêts maladie + arrêts de travail + congés sans solde)
       // cfg.rtt : null / vide = calcul automatique ; sinon valeur forcée (0 inclus).
@@ -2837,7 +2837,7 @@
         const jt = workingDaysPotential(year, cfg);
         if (jt <= 0) return 0;
         const jnt = Object.values(cd || {}).filter(v => v.type === 'at' || v.type === 'maladie' || v.type === 'css').length;
-        return Math.max(0, r2((RTT_ANNUEL / jt) * (jt - jnt)));
+        return Math.max(0, roundBareme((RTT_ANNUEL / jt) * (jt - jnt)));
       }
       function rttTotal(cfg, cd, year) {
         return (cfg && cfg.rtt != null) ? cfg.rtt : rttAuto(cfg, cd, year);
